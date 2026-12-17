@@ -70,7 +70,8 @@ function buildTransformFunction(outputDir, tmpDir, srcFile, outFile) {
     
     try {
         // esbuild >=0.9 cjs output assigns module.exports, but the Streamkap runtime only defines `exports`.
-        execSync(`npx esbuild ${srcFile} --bundle --outfile=${tmpDir}/${outFile} --format=iife --global-name=__streamkapTransform --footer:js="Object.assign(exports, __streamkapTransform);" --platform=node --target=es2018`, {
+        // Keep cjs (not iife): the runtime calls _streamkap_transform* as top-level globals.
+        execSync(`npx esbuild ${srcFile} --bundle --outfile=${tmpDir}/${outFile} --format=cjs --banner:js="var module = { exports: exports };" --platform=node --target=es2018`, {
             stdio: 'pipe'
         });
         

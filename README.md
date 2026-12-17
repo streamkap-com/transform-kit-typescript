@@ -190,7 +190,7 @@ cp src/MergedOrder.ts your-project/src/
     "@types/lodash": "^4.17.20",
     "@types/moment": "^2.11.29",
     "@types/uuid": "^10.0.0",
-    "esbuild": "^0.8.27",
+    "esbuild": "^0.25.12",
     "typescript": "^4.0.0"
   }
 }
