@@ -10,7 +10,7 @@ Example of **cleaning and unifying multiple semi-structured data entities into a
 - **Processing metadata is added** (timestamps, UUIDs, validation flags) using npm libraries
 
 ## 📋 Prerequisites
-- Node.js 16+ 
+- Node.js 18+ 
 - Basic TypeScript knowledge
 - [Streamkap account](https://app.streamkap.com) for deployment
 
@@ -282,6 +282,8 @@ Build with esbuild directly:
 ```bash
 npx esbuild src/my-transform.ts --bundle --format=cjs --banner:js="var module = { exports: exports };" --outfile=my-transform.js
 ```
+
+If the transform uses `uuid`, copy `RUNTIME_SHIM` from `build-multiple.js` into the banner: the Streamkap runtime has no `crypto`.
 
 ## When to Use Each Option
 
