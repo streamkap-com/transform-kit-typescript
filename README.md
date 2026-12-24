@@ -280,7 +280,7 @@ export { _streamkap_transform };
 
 Build with esbuild directly:
 ```bash
-npx esbuild src/my-transform.ts --bundle --outfile=my-transform.js
+npx esbuild src/my-transform.ts --bundle --format=cjs --banner:js="var module = { exports: exports };" --outfile=my-transform.js
 ```
 
 ## When to Use Each Option

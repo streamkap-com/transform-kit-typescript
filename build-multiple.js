@@ -65,13 +65,19 @@ function generateFileHeader(transformType, fileName) {
 `;
 }
 
+// The Streamkap runtime is a bare JavaScript engine: it defines `exports`, but no `module`, `require`
+// or `crypto`. uuid needs crypto.getRandomValues; Math.random is fine for record IDs, not for secrets.
+const RUNTIME_SHIM = 'var module = { exports: exports }; ' +
+    'var crypto = crypto || { getRandomValues: function (bytes) { ' +
+    'for (var i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256); return bytes; } };';
+
 function buildTransformFunction(outputDir, tmpDir, srcFile, outFile) {
     console.log(`   📄 Generating ${outFile}`);
     
     try {
-        // esbuild >=0.9 cjs output assigns module.exports, but the Streamkap runtime only defines `exports`.
         // Keep cjs (not iife): the runtime calls _streamkap_transform* as top-level globals.
-        execSync(`npx esbuild ${srcFile} --bundle --outfile=${tmpDir}/${outFile} --format=cjs --banner:js="var module = { exports: exports };" --platform=node --target=es2018`, {
+        // Keep platform=browser: with node, npm packages load Node built-ins through require().
+        execSync(`npx esbuild ${srcFile} --bundle --outfile=${tmpDir}/${outFile} --format=cjs --banner:js="${RUNTIME_SHIM}" --platform=browser --target=es2018`, {
             stdio: 'pipe'
         });
         

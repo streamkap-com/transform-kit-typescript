@@ -64,15 +64,11 @@ try {
     // Create a VM context with necessary globals
     const context = {
         console: console,
-        require: require,
-        process: process,
-        Buffer: Buffer,
         setTimeout: setTimeout,
         setInterval: setInterval,
         clearTimeout: clearTimeout,
         clearInterval: clearInterval,
-        crypto: require('crypto'),
-        // The Streamkap runtime evaluates the bundle with only exports defined, so no module here.
+        // The Streamkap runtime defines exports, but no module, require, crypto or other Node globals.
         exports: {},
         __filename: ${JSON.stringify(filePath)},
         __dirname: require('path').dirname(${JSON.stringify(filePath)})
