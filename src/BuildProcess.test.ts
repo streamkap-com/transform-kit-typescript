@@ -178,15 +178,9 @@ describe('Build Process and Generated Files', () => {
                 const fullPath = join(process.cwd(), filePath);
                 const content = readFileSync(fullPath, 'utf8');
                 
-                // Should not require external modules (except bundled dependencies)
-                const requireMatches = content.match(/require\(['"]([^'"]+)['"]\)/g) || [];
-                const allowedRequires = ['moment', 'lodash', 'uuid', 'util', 'crypto']; // bundled dependencies + Node.js built-ins
-                
-                for (const match of requireMatches) {
-                    const moduleName = match.match(/require\(['"]([^'"]+)['"]\)/)?.[1];
-                    const isAllowed = allowedRequires.some(allowed => moduleName?.includes(allowed));
-                    expect(isAllowed).toBe(true); // Should only require bundled dependencies or built-ins
-                }
+                // The Streamkap runtime has no require(), so a call left in the bundle fails when it loads.
+                // lodash's guarded `freeModule.require` never runs there.
+                expect(content.match(/(?<![.\w])require\(['"][^'"]+['"]\)/g)).toBeNull();
             });
         });
         

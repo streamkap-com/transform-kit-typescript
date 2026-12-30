@@ -64,17 +64,11 @@ try {
     // Create a VM context with necessary globals
     const context = {
         console: console,
-        require: require,
-        process: process,
-        Buffer: Buffer,
         setTimeout: setTimeout,
         setInterval: setInterval,
         clearTimeout: clearTimeout,
         clearInterval: clearInterval,
-        crypto: require('crypto'),
-        global: {},
-        globalThis: {},
-        // The Streamkap runtime evaluates the bundle with only exports defined, so no module here.
+        // The Streamkap runtime defines exports, but no module, require, crypto or other Node globals.
         exports: {},
         __filename: ${JSON.stringify(filePath)},
         __dirname: require('path').dirname(${JSON.stringify(filePath)})
@@ -85,21 +79,15 @@ try {
         filename: ${JSON.stringify(filePath)},
         timeout: 5000 // 5 second timeout for runaway protection
     });
-    script.runInNewContext(context, { timeout: 5000 });
+    vm.createContext(context);
+    script.runInContext(context, { timeout: 5000 });
     
-    // Get the transform function from context - support multiple export patterns
-    let transformFn = context[${JSON.stringify(functionName)}];
-    
-    // Try different export patterns if function not found directly
-    if (typeof transformFn !== 'function') {
-        // Try global/globalThis exports
-        transformFn = context.global[${JSON.stringify(functionName)}] || 
-                      context.globalThis[${JSON.stringify(functionName)}];
-        
-        // Try exports
-        if (typeof transformFn !== 'function' && context.exports) {
-            transformFn = context.exports[${JSON.stringify(functionName)}];
-        }
+    // The Streamkap runtime calls the transform as a bare global name, so resolve it the same way.
+    let transformFn;
+    try {
+        transformFn = vm.runInContext(${JSON.stringify(functionName)}, context);
+    } catch (e) {
+        transformFn = undefined;
     }
     
     if (typeof transformFn !== 'function') {
